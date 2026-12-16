@@ -33,14 +33,16 @@
   .turntable-progress:not([hidden]) { display: flex; align-items: center; gap: .6rem; margin: .8rem auto 0; font-size: .82rem; }
   .turntable-progress input { flex: 1; min-width: 0; accent-color: #69283d; }
   .turntable-error { font-size: .85rem; margin: .7em 0 0; }
-  #song-player { scroll-margin-top: 6rem; }
+  #song-player, #song-play { scroll-margin-top: 6rem; }
+  .turntable-inline { border: 0; border-radius: 5px; min-width: 42px; min-height: 42px; color: #fffaf2; background: #69283d; cursor: pointer; font: inherit; }
+  .turntable-inline:focus-visible { outline: 2px solid #241b20; outline-offset: 3px; }
   @media (prefers-reduced-motion: reduce) {
     .turntable-sleeve, .turntable-disc, .turntable-arm { transition: none !important; }
     .hero-turntable[data-mode="playing"] .turntable-disc { animation: none; }
   }
 </style>
 </head><body>
-<header class="topbar"><a class="brand" href="#home"><span class="brand-disc">◉</span> THE VINYL ROOM<span class="brand-period">.</span></a><nav><a href="#home">HOME</a><a href="#collection">THE COLLECTION</a><a href="#reflections">REFLECTIONS</a><a href="#song-player">SONG RECAP</a><a href="#about">ABOUT ME</a></nav><button class="menu" id="menu" aria-label="Toggle menu">☰</button></header>
+<header class="topbar"><a class="brand" href="#home"><span class="brand-disc">◉</span> THE VINYL ROOM<span class="brand-period">.</span></a><nav><a href="#home">HOME</a><a href="#collection">THE COLLECTION</a><a href="#reflections">REFLECTIONS</a><a href="#song-play">SONG RECAP</a><a href="#about">ABOUT ME</a></nav><button class="menu" id="menu" aria-label="Toggle menu">☰</button></header>
 <main><section id="home" class="hero"><div class="hero-copy"><div class="eyebrow"><span class="live-dot"></span> A PERSONAL LEARNING JOURNAL <span>✳ EST. 2026</span></div><h1>EVERY VOICE<br>LEAVES A <em>TRACK.</em></h1><p>A curated collection of inspiring people, bold ideas, and everything worth remembering. Press play on a new perspective.</p><div class="hero-song-action"><button type="button" class="turntable-play" id="song-play" aria-label="Play Now">▶ &nbsp; PLAY NOW</button></div><div class="hero-actions"><a class="btn primary" href="#collection">EXPLORE THE RECORDS <span>↗</span></a><a class="btn secondary" href="#about">MEET THE COLLECTOR ↗</a></div><div class="hero-foot">SIDE A — THE IDEAS &nbsp; / &nbsp; SIDE B — THE STORIES</div></div><div class="hero-art hero-turntable" id="song-player" data-mode="idle" aria-label="Every Voice Leaves a Track audio player">
   <div class="turntable-stage" aria-hidden="true">
     <div class="turntable-platter"></div>
@@ -51,6 +53,7 @@
   <div class="turntable-controls">
     <p class="turntable-track">Every Voice Leaves a Track <span>· Guest speaker recap</span></p>
     <div class="turntable-progress" id="song-progress" hidden>
+      <button type="button" class="turntable-inline" id="song-inline" aria-label="Pause">Ⅱ</button>
       <span id="song-current" aria-hidden="true">0:00</span>
       <input type="range" id="song-seek" min="0" step="0.1" value="0" aria-label="Song progress">
       <span id="song-duration" aria-hidden="true"></span>
@@ -73,6 +76,7 @@
     const button = document.getElementById('song-play');
     const song = document.getElementById('hero-song');
     const progress = document.getElementById('song-progress');
+    const inline = document.getElementById('song-inline');
     const seek = document.getElementById('song-seek');
     const elapsed = document.getElementById('song-current');
     const duration = document.getElementById('song-duration');
@@ -86,6 +90,8 @@
       player.dataset.mode = mode;
       button.textContent = icon + '  ' + label.toUpperCase();
       button.setAttribute('aria-label', label);
+      inline.textContent = icon;
+      inline.setAttribute('aria-label', label);
     }
 
     function formatTime(time) {
@@ -102,7 +108,7 @@
       seek.setAttribute('aria-valuetext', elapsed.textContent + ' of ' + duration.textContent);
     }
 
-    button.addEventListener('click', async () => {
+    async function togglePlayback() {
       const request = ++currentRequest;
       const mode = player.dataset.mode;
       if (mode === 'cueing' || mode === 'playing') {
@@ -140,7 +146,9 @@
         playbackError.hidden = false;
         setMode(position > 0 ? 'paused' : 'idle');
       }
-    });
+    }
+    button.addEventListener('click', togglePlayback);
+    inline.addEventListener('click', togglePlayback);
 
     song.addEventListener('pause', () => { if (player.dataset.mode === 'playing' && !song.ended) setMode('paused'); });
     song.addEventListener('ended', () => {
