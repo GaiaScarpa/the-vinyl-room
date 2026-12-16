@@ -19,7 +19,8 @@
   .turntable-arm span { position: absolute; width: 160%; height: 14%; left: -30%; top: 92%; border-radius: 3px 3px 6px 6px; background: linear-gradient(120deg,#a69a8f,#332728 36%); box-shadow: 0 3px 4px #42253b65; }
   .hero-turntable.is-open .turntable-disc { left: 55%; }
   .hero-turntable.is-open .turntable-sleeve { transform: translateX(-115%) rotate(-10deg); opacity: 0; }
-  .hero-turntable:is([data-mode="cueing"],[data-mode="playing"]) .turntable-arm { transform: translateX(-50%) rotate(18deg); transition-delay: .41s; }
+  .hero-turntable:is([data-mode="cueing"],[data-mode="playing"]) .turntable-arm { transform: translateX(-50%) rotate(18deg); }
+  .hero-turntable[data-mode="cueing"].is-opening .turntable-arm { transition-delay: .41s; }
   .hero-turntable[data-mode="playing"] .turntable-disc { animation: turntable-spin 4s linear infinite; }
   @keyframes turntable-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
   .turntable-controls { position: relative; z-index: 1; width: 100%; max-width: 550px; margin: 0 auto; text-align: center; color: #241b20; }
@@ -28,16 +29,17 @@
   .turntable-play { background: #69283d; color: #fffaf2; border: 0; border-radius: 6px; padding: .75rem 1.6rem; min-height: 46px; cursor: pointer; font: inherit; font-size: .85rem; font-weight: 800; letter-spacing: .09em; }
   .turntable-play:hover { background: #4d1d2d; }
   .turntable-play:focus-visible { outline: 2px solid #241b20; outline-offset: 4px; }
-  .turntable-embed { display: block; width: 100%; height: 240px; border: 0; border-radius: 12px; margin-top: .8rem; }
-  .turntable-embed[hidden] { display: none; }
-  #summary, #song-player { scroll-margin-top: 6rem; }
+  .turntable-progress:not([hidden]) { display: flex; align-items: center; gap: .6rem; margin: .8rem auto 0; font-size: .82rem; }
+  .turntable-progress input { flex: 1; min-width: 0; accent-color: #69283d; }
+  .turntable-error { font-size: .85rem; margin: .7em 0 0; }
+  #song-player { scroll-margin-top: 6rem; }
   @media (prefers-reduced-motion: reduce) {
     .turntable-sleeve, .turntable-disc, .turntable-arm { transition: none !important; }
     .hero-turntable[data-mode="playing"] .turntable-disc { animation: none; }
   }
 </style>
 </head><body>
-<header class="topbar"><a class="brand" href="#home"><span class="brand-disc">◉</span> THE VINYL ROOM<span class="brand-period">.</span></a><nav><a href="#home">HOME</a><a href="#collection">THE COLLECTION</a><a href="#reflections">REFLECTIONS</a><a href="#summary">SONG RECAP</a><a href="#about">ABOUT ME</a></nav><button class="menu" id="menu" aria-label="Toggle menu">☰</button></header>
+<header class="topbar"><a class="brand" href="#home"><span class="brand-disc">◉</span> THE VINYL ROOM<span class="brand-period">.</span></a><nav><a href="#home">HOME</a><a href="#collection">THE COLLECTION</a><a href="#reflections">REFLECTIONS</a><a href="#song-player">SONG RECAP</a><a href="#about">ABOUT ME</a></nav><button class="menu" id="menu" aria-label="Toggle menu">☰</button></header>
 <main><section id="home" class="hero"><div class="hero-copy"><div class="eyebrow"><span class="live-dot"></span> A PERSONAL LEARNING JOURNAL <span>✳ EST. 2026</span></div><h1>EVERY VOICE<br>LEAVES A <em>TRACK.</em></h1><p>A curated collection of inspiring people, bold ideas, and everything worth remembering. Press play on a new perspective.</p><div class="hero-actions"><a class="btn primary" href="#collection">EXPLORE THE RECORDS <span>↗</span></a><a class="btn secondary" href="#about">MEET THE COLLECTOR ↗</a></div><div class="hero-foot">SIDE A — THE IDEAS &nbsp; / &nbsp; SIDE B — THE STORIES</div></div><div class="hero-art hero-turntable" id="song-player" data-mode="idle" aria-label="Every Voice Leaves a Track audio player">
   <div class="turntable-stage" aria-hidden="true">
     <div class="turntable-platter"></div>
@@ -47,22 +49,19 @@
   </div>
   <div class="turntable-controls">
     <p class="turntable-track">Every Voice Leaves a Track <span>· Guest speaker recap</span></p>
-    <button type="button" class="turntable-play" id="song-play" aria-controls="song-embed" aria-expanded="false">▶ &nbsp; OPEN RECORD</button>
-    <iframe id="song-embed" class="turntable-embed" title="Every Voice Leaves a Track — Suno audio player" width="760" height="240" loading="lazy" allow="autoplay; encrypted-media; fullscreen" allowfullscreen hidden></iframe>
+    <button type="button" class="turntable-play" id="song-play" aria-label="Play Now">▶ &nbsp; PLAY NOW</button>
+    <div class="turntable-progress" id="song-progress" hidden>
+      <span id="song-current" aria-hidden="true">0:00</span>
+      <input type="range" id="song-seek" min="0" step="0.1" value="0" aria-label="Song progress">
+      <span id="song-duration" aria-hidden="true"></span>
+    </div>
+    <p id="song-error" class="turntable-error" role="status" hidden>Playback unavailable. <a href="https://suno.com/song/48395aae-fd47-442c-bca4-691867dc4a22">Listen on Suno ↗</a></p>
   </div>
+  <audio id="hero-song" preload="metadata" src="every-voice-leaves-a-track.m4a"></audio>
 </div></section>
 <div class="ticker"><div>✳ LISTEN CLOSELY &nbsp; ✳ STAY CURIOUS &nbsp; ✳ COLLECT IDEAS &nbsp; ✳ THINK DIFFERENTLY &nbsp; ✳ LISTEN CLOSELY &nbsp; ✳ STAY CURIOUS &nbsp; ✳ COLLECT IDEAS &nbsp; ✳ THINK DIFFERENTLY &nbsp;</div></div>
 <section id="collection" class="section collection"><div class="section-head"><div><div class="kicker">01 / THE ARCHIVE</div><h2>THE RECORD <i>COLLECTION</i><span class="spark">✳</span></h2><p>One record for every guest speaker. Open a sleeve, discover the tracks, and keep the ideas that stick.</p></div><button class="btn primary" id="add-record">+ ADD NEW RECORD</button></div><div class="filters"><label class="search-wrap">⌕ <input id="search" placeholder="Search speakers, companies or topics…" aria-label="Search records"></label><select id="category" aria-label="Filter by category"><option value="">ALL GENRES</option><option>Branding</option><option>Marketing</option><option>Leadership</option><option>Innovation</option><option>Technology</option><option>Other</option></select><span class="record-count" id="count"></span></div><div id="record-grid" class="record-grid"></div></section>
 <section id="reflections" class="section reflections"><div class="section-head"><div><div class="kicker">02 / THE B-SIDE</div><h2>MY <i>REFLECTIONS</i><span class="spark">✦</span></h2><p>The thoughts I want to hold onto, long after the session ends.</p></div><button class="btn primary" id="add-reflection">+ ADD REFLECTION</button></div><div id="reflection-grid" class="reflection-grid"></div></section>
-<section id="summary" class="section" aria-labelledby="summary-title">
-  <div class="section-head">
-    <div>
-      <h2 id="summary-title">GUEST SPEAKER <i>RECAP</i></h2>
-      <p>Six guest talks from Professor Madina’s Digital Platforms class, in one song.</p>
-    </div>
-  </div>
-  <a class="btn secondary" href="#song-player">BACK TO THE TURNTABLE ↑</a>
-</section>
 <section id="about" class="section about"><div class="about-art"><div class="about-disc"></div><div class="about-sleeve"><span>SIDE A</span><strong>GAIA'S<br>STORY</strong><small>THE COLLECTOR · VOL. 01</small></div><div class="about-tag">NICE TO<br>MEET YOU! ♡</div></div><div class="about-copy"><div class="kicker">03 / BEHIND THE MUSIC</div><h2>MEET THE <i>COLLECTOR.</i></h2><p class="lead">Hi, I'm Gaia — a marketing student with a soft spot for big ideas and interesting people.</p><p>From H-FARM College in Italy to ESSEC Asia-Pacific in Singapore, my journey has been shaped by different cultures, creative challenges and the people I've met along the way.</p><p>This is my personal record store for knowledge: every guest speaker brings a new voice, and every session leaves a track worth keeping.</p><div class="about-tags"><span>BRANDING</span><span>CREATIVE STRATEGY</span><span>DIGITAL MARKETING</span><span>ALWAYS CURIOUS</span></div></div></section>
 </main><footer><span>◉ THE VINYL ROOM.</span><span>MADE TO COLLECT WHAT MATTERS · © 2026</span><button id="export-data">↓ BACK UP MY NOTES</button><label class="import-label">↑ RESTORE BACKUP<input type="file" id="import-data" accept="application/json" hidden></label></footer>
 <dialog id="editor-dialog"><form id="editor-form" class="dialog-body"><div class="dialog-head"><div><div class="kicker" id="dialog-kicker">NEW RELEASE</div><h3 id="dialog-title">Add a record</h3></div><button type="button" class="close" data-close aria-label="Close">✕</button></div><input type="hidden" name="id"><div class="form-grid"><label>GUEST SPEAKER<input name="speaker" required placeholder="e.g. Jane Smith"></label><label>COMPANY<input name="company" placeholder="e.g. Creative Studio"></label><label>SESSION TITLE<input name="title" required placeholder="e.g. The Future of Branding"></label><label>DATE<input name="date" type="date"></label><label>GENRE<select name="category"><option>Branding</option><option>Marketing</option><option>Leadership</option><option>Innovation</option><option>Technology</option><option>Other</option></select></label><label>RECORD COLOR<select name="color"><option value="coral">Coral</option><option value="blue">Electric Blue</option><option value="sage">Sage Green</option><option value="yellow">Mustard Yellow</option><option value="lavender">Lavender</option><option value="burgundy">Burgundy</option></select></label></div><label>TRACK 01 — MAIN NOTES<textarea name="notes" rows="6" placeholder="What did the speaker talk about? Write your notes here..."></textarea></label><label>TRACK 02 — KEY TAKEAWAYS<textarea name="takeaways" rows="4" placeholder="The ideas worth putting on repeat..."></textarea></label><label>TRACK 03 — MY REFLECTION<textarea name="reflection" rows="4" placeholder="What did I learn? How can I apply it?"></textarea></label><div class="dialog-actions"><button type="button" class="delete-btn" id="delete-record">DELETE RECORD</button><button type="submit" class="btn primary">SAVE RECORD ↗</button></div></form></dialog>
@@ -70,29 +69,84 @@
 <div class="toast" id="toast" role="status"></div><script src="script.js"></script>
 <script>
   (() => {
-    const turntable = document.getElementById('song-player');
+    const player = document.getElementById('song-player');
     const button = document.getElementById('song-play');
-    const embed = document.getElementById('song-embed');
-    let cue;
-    button.addEventListener('click', () => {
-      const opening = button.getAttribute('aria-expanded') === 'false';
-      button.setAttribute('aria-expanded', String(opening));
-      button.textContent = opening ? 'CLOSE RECORD' : '▶  OPEN RECORD';
-      turntable.classList.toggle('is-open', opening);
-      turntable.dataset.mode = opening ? 'cueing' : 'idle';
-      clearTimeout(cue);
-      if (!opening) {
-        embed.hidden = true;
-        embed.removeAttribute('src');
+    const song = document.getElementById('hero-song');
+    const progress = document.getElementById('song-progress');
+    const seek = document.getElementById('song-seek');
+    const elapsed = document.getElementById('song-current');
+    const duration = document.getElementById('song-duration');
+    const playbackError = document.getElementById('song-error');
+    let currentRequest = 0;
+    let cueFrom = 0;
+    const labels = {idle: ['▶', 'Play Now'], cueing: ['■', 'Cancel'], playing: ['Ⅱ', 'Pause'], paused: ['▶', 'Resume']};
+
+    function setMode(mode) {
+      const [icon, label] = labels[mode];
+      player.dataset.mode = mode;
+      button.textContent = icon + '  ' + label.toUpperCase();
+      button.setAttribute('aria-label', label);
+    }
+
+    function formatTime(time) {
+      const seconds = Math.floor(time);
+      return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+    }
+
+    function updateTime() {
+      if (!Number.isFinite(song.duration) || song.duration <= 0) return;
+      elapsed.textContent = formatTime(song.currentTime);
+      duration.textContent = formatTime(song.duration);
+      seek.max = String(song.duration);
+      seek.value = String(song.currentTime);
+      seek.setAttribute('aria-valuetext', elapsed.textContent + ' of ' + duration.textContent);
+    }
+
+    button.addEventListener('click', async () => {
+      const request = ++currentRequest;
+      const mode = player.dataset.mode;
+      if (mode === 'cueing' || mode === 'playing') {
+        song.pause();
+        if (mode === 'cueing' && song.muted) song.currentTime = cueFrom;
+        setMode(song.currentTime > 0 ? 'paused' : 'idle');
         return;
       }
+
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      cue = setTimeout(() => {
-        embed.src = 'https://suno.com/embed/48395aae-fd47-442c-bca4-691867dc4a22';
-        embed.hidden = false;
-        turntable.dataset.mode = 'playing';
-      }, reduced ? 0 : 740);
+      const firstOpening = !player.classList.contains('is-open');
+      const delay = reduced ? 0 : firstOpening ? 740 : 320;
+      const position = song.currentTime;
+      cueFrom = position;
+      playbackError.hidden = true;
+      player.classList.toggle('is-opening', firstOpening);
+      player.classList.add('is-open');
+      setMode('cueing');
+      song.muted = delay > 0;
+      try {
+        await Promise.all([song.play(), new Promise(resolve => setTimeout(resolve, delay))]);
+        if (request !== currentRequest) return;
+        if (delay > 0) song.currentTime = position;
+        song.muted = false;
+        updateTime();
+        progress.hidden = false;
+        setMode('playing');
+      } catch (error) {
+        if (request !== currentRequest) return;
+        console.warn('Turntable playback:', error.name, error.message, song.error?.message);
+        playbackError.hidden = false;
+        setMode(position > 0 ? 'paused' : 'idle');
+      }
     });
+
+    song.addEventListener('pause', () => { if (player.dataset.mode === 'playing' && !song.ended) setMode('paused'); });
+    song.addEventListener('ended', () => {
+      song.currentTime = 0;
+      updateTime();
+      setMode('idle');
+    });
+    song.addEventListener('loadedmetadata', updateTime);
+    song.addEventListener('timeupdate', updateTime);
+    seek.addEventListener('input', () => { song.currentTime = Number(seek.value); });
   })();
 </script>
 </body></html>
