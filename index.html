@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f6f2e9"><title>The Vinyl Room — Every Voice Leaves a Track</title><link rel="stylesheet" href="style.css">
 <style>
   .hero .hero-turntable { display: grid; min-height: 0; align-content: center; justify-items: stretch; padding: clamp(16px, 4vw, 44px); background: #e3b3be; }
+  .hero-turntable::before, .hero-turntable::after { content: none; pointer-events: none; }
   .turntable-stage { width: 100%; max-width: 620px; margin: 0 auto; position: relative; isolation: isolate; aspect-ratio: 1.22; overflow: hidden; }
   .turntable-platter, .turntable-disc { position: absolute; width: 60%; aspect-ratio: 1; left: 55%; top: 50%; transform: translate(-50%, -50%); border-radius: 50%; }
   .turntable-platter { background: #aaa096; box-shadow: 0 12px 20px #4d243348, inset 0 0 0 3px #d0beb0; opacity: .7; }
@@ -21,7 +22,7 @@
   .hero-turntable:is([data-mode="cueing"],[data-mode="playing"]) .turntable-arm { transform: translateX(-50%) rotate(18deg); transition-delay: .41s; }
   .hero-turntable[data-mode="playing"] .turntable-disc { animation: turntable-spin 4s linear infinite; }
   @keyframes turntable-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
-  .turntable-controls { width: 100%; max-width: 550px; margin: 0 auto; text-align: center; color: #241b20; }
+  .turntable-controls { position: relative; z-index: 1; width: 100%; max-width: 550px; margin: 0 auto; text-align: center; color: #241b20; }
   .turntable-track { margin: 0 0 .8rem; font-size: .95rem; font-weight: 800; }
   .turntable-track span { font-size: .82rem; font-weight: 500; }
   .turntable-play { background: #69283d; color: #fffaf2; border: 0; border-radius: 6px; padding: .75rem 1.6rem; min-height: 46px; cursor: pointer; font: inherit; font-size: .85rem; font-weight: 800; letter-spacing: .09em; }
