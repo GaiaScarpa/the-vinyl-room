@@ -29,6 +29,7 @@
   .turntable-play:focus-visible, .turntable-progress input:focus-visible { outline: 2px solid #241b20; outline-offset: 4px; }
   .turntable-progress:not([hidden]) { display: flex; align-items: center; gap: .6rem; margin-top: .8rem; font-size: .82rem; }
   .turntable-progress input { flex: 1; min-width: 0; accent-color: #69283d; }
+  .turntable-fallback { width: 100%; height: 240px; border: 0; border-radius: 12px; margin-top: .8rem; }
   .turntable-error { font-size: .85rem; margin: .7em 0 0; }
   #summary, #song-player { scroll-margin-top: 6rem; }
   @media (prefers-reduced-motion: reduce) {
@@ -53,9 +54,10 @@
       <input type="range" id="song-seek" aria-label="Song progress" min="0" max="172.84" step="0.1" value="0" disabled>
       <span id="song-duration" aria-hidden="true">2:52</span>
     </div>
-    <p class="turntable-error" id="song-error" role="status" hidden>Playback could not start. Try again or <a href="https://suno.com/song/48395aae-fd47-442c-bca4-691867dc4a22">listen on Suno</a>.</p>
+    <p class="turntable-error" id="song-error" role="status" hidden>Continue in the player below or <a href="https://suno.com/song/48395aae-fd47-442c-bca4-691867dc4a22">listen on Suno</a>.</p>
+    <iframe id="song-fallback" class="turntable-fallback" title="Play Every Voice Leaves a Track on Suno" allow="autoplay; encrypted-media" data-src="https://suno.com/embed/48395aae-fd47-442c-bca4-691867dc4a22" hidden></iframe>
   </div>
-  <audio id="hero-song" preload="none" src="https://d2lwuy8qc234o3.cloudfront.net/1/clip/48395aae-fd47-442c-bca4-691867dc4a22.m4a"></audio>
+  <audio id="hero-song" crossorigin="anonymous" preload="metadata" src="https://d2lwuy8qc234o3.cloudfront.net/1/clip/48395aae-fd47-442c-bca4-691867dc4a22.m4a"></audio>
 </div></section>
 <div class="ticker"><div>✳ LISTEN CLOSELY &nbsp; ✳ STAY CURIOUS &nbsp; ✳ COLLECT IDEAS &nbsp; ✳ THINK DIFFERENTLY &nbsp; ✳ LISTEN CLOSELY &nbsp; ✳ STAY CURIOUS &nbsp; ✳ COLLECT IDEAS &nbsp; ✳ THINK DIFFERENTLY &nbsp;</div></div>
 <section id="collection" class="section collection"><div class="section-head"><div><div class="kicker">01 / THE ARCHIVE</div><h2>THE RECORD <i>COLLECTION</i><span class="spark">✳</span></h2><p>One record for every guest speaker. Open a sleeve, discover the tracks, and keep the ideas that stick.</p></div><button class="btn primary" id="add-record">+ ADD NEW RECORD</button></div><div class="filters"><label class="search-wrap">⌕ <input id="search" placeholder="Search speakers, companies or topics…" aria-label="Search records"></label><select id="category" aria-label="Filter by category"><option value="">ALL GENRES</option><option>Branding</option><option>Marketing</option><option>Leadership</option><option>Innovation</option><option>Technology</option><option>Other</option></select><span class="record-count" id="count"></span></div><div id="record-grid" class="record-grid"></div></section>
@@ -84,6 +86,7 @@
     const current = document.getElementById('song-current');
     const duration = document.getElementById('song-duration');
     const error = document.getElementById('song-error');
+    const fallback = document.getElementById('song-fallback');
     let cueTimer;
     const controls = {
       idle: ['▶', 'Play Now'], cueing: ['■', 'Cancel'], playing: ['Ⅱ', 'Pause'], paused: ['▶', 'Resume']
@@ -114,6 +117,9 @@
         await song.play();
       } catch (failure) {
         if (failure.name === 'AbortError') return;
+        console.warn('Turntable playback:', failure.name, failure.message, song.error?.message);
+        if (!fallback.src) fallback.src = fallback.dataset.src;
+        fallback.hidden = false;
         error.hidden = false;
         setMode(song.currentTime > 0 ? 'paused' : 'idle');
       }
@@ -135,6 +141,8 @@
     });
     song.addEventListener('playing', () => {
       progress.hidden = false;
+      fallback.hidden = true;
+      error.hidden = true;
       setMode('playing');
       updateProgress();
     });
