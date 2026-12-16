@@ -27,6 +27,7 @@
   .turntable-track { margin: 0 0 .8rem; font-size: .95rem; font-weight: 800; }
   .turntable-track span { font-size: .82rem; font-weight: 500; }
   .turntable-play { background: #69283d; color: #fffaf2; border: 0; border-radius: 6px; padding: .75rem 1.6rem; min-height: 46px; cursor: pointer; font: inherit; font-size: .85rem; font-weight: 800; letter-spacing: .09em; }
+  .hero-song-action { margin-top: -1.25rem; margin-bottom: 1.1rem; }
   .turntable-play:hover { background: #4d1d2d; }
   .turntable-play:focus-visible { outline: 2px solid #241b20; outline-offset: 4px; }
   .turntable-progress:not([hidden]) { display: flex; align-items: center; gap: .6rem; margin: .8rem auto 0; font-size: .82rem; }
@@ -40,7 +41,7 @@
 </style>
 </head><body>
 <header class="topbar"><a class="brand" href="#home"><span class="brand-disc">◉</span> THE VINYL ROOM<span class="brand-period">.</span></a><nav><a href="#home">HOME</a><a href="#collection">THE COLLECTION</a><a href="#reflections">REFLECTIONS</a><a href="#song-player">SONG RECAP</a><a href="#about">ABOUT ME</a></nav><button class="menu" id="menu" aria-label="Toggle menu">☰</button></header>
-<main><section id="home" class="hero"><div class="hero-copy"><div class="eyebrow"><span class="live-dot"></span> A PERSONAL LEARNING JOURNAL <span>✳ EST. 2026</span></div><h1>EVERY VOICE<br>LEAVES A <em>TRACK.</em></h1><p>A curated collection of inspiring people, bold ideas, and everything worth remembering. Press play on a new perspective.</p><div class="hero-actions"><a class="btn primary" href="#collection">EXPLORE THE RECORDS <span>↗</span></a><a class="btn secondary" href="#about">MEET THE COLLECTOR ↗</a></div><div class="hero-foot">SIDE A — THE IDEAS &nbsp; / &nbsp; SIDE B — THE STORIES</div></div><div class="hero-art hero-turntable" id="song-player" data-mode="idle" aria-label="Every Voice Leaves a Track audio player">
+<main><section id="home" class="hero"><div class="hero-copy"><div class="eyebrow"><span class="live-dot"></span> A PERSONAL LEARNING JOURNAL <span>✳ EST. 2026</span></div><h1>EVERY VOICE<br>LEAVES A <em>TRACK.</em></h1><p>A curated collection of inspiring people, bold ideas, and everything worth remembering. Press play on a new perspective.</p><div class="hero-song-action"><button type="button" class="turntable-play" id="song-play" aria-label="Play Now">▶ &nbsp; PLAY NOW</button></div><div class="hero-actions"><a class="btn primary" href="#collection">EXPLORE THE RECORDS <span>↗</span></a><a class="btn secondary" href="#about">MEET THE COLLECTOR ↗</a></div><div class="hero-foot">SIDE A — THE IDEAS &nbsp; / &nbsp; SIDE B — THE STORIES</div></div><div class="hero-art hero-turntable" id="song-player" data-mode="idle" aria-label="Every Voice Leaves a Track audio player">
   <div class="turntable-stage" aria-hidden="true">
     <div class="turntable-platter"></div>
     <div class="turntable-disc"><div class="turntable-label"><b>THE VINYL ROOM</b><span>33⅓ RPM</span></div></div>
@@ -49,7 +50,6 @@
   </div>
   <div class="turntable-controls">
     <p class="turntable-track">Every Voice Leaves a Track <span>· Guest speaker recap</span></p>
-    <button type="button" class="turntable-play" id="song-play" aria-label="Play Now">▶ &nbsp; PLAY NOW</button>
     <div class="turntable-progress" id="song-progress" hidden>
       <span id="song-current" aria-hidden="true">0:00</span>
       <input type="range" id="song-seek" min="0" step="0.1" value="0" aria-label="Song progress">
@@ -114,6 +114,10 @@
 
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const firstOpening = !player.classList.contains('is-open');
+      const stage = player.querySelector('.turntable-stage');
+      const stagePosition = stage.getBoundingClientRect();
+      const stageNeedsScroll = firstOpening && (stagePosition.top >= window.innerHeight * .65 || stagePosition.bottom < 0);
+      if (stageNeedsScroll) stage.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'center' });
       const delay = reduced ? 0 : firstOpening ? 740 : 320;
       const position = song.currentTime;
       cueFrom = position;
